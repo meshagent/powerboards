@@ -2525,7 +2525,7 @@ Widget buildTools(
           return mcpConnectorsFromRoomServices(
             services: (await room.services.list()).services,
             agentName: normalizedAgentName,
-            meshagentProxyConfig: MeshagentProxyConfig(apiUrl: client.baseUrl, apiKey: client.token),
+            meshagentProxyConfig: MeshagentProxyConfig(apiUrl: client.baseUrl, createCapability: client.createSecretProxyCapability),
           );
         };
   final onAddMcpConnector = !canAddMcpServices
