@@ -20,6 +20,7 @@ import 'package:flutter_solidart/flutter_solidart.dart';
 import 'package:meshagent/document.dart';
 import 'package:meshagent/room_server_client.dart';
 import 'package:meshagent_flutter/document_connection_scope.dart';
+import 'package:meshagent_flutter_auth/meshagent_flutter_auth.dart';
 import 'package:meshagent_flutter_shadcn/chat/chat.dart';
 import 'package:meshagent_flutter_shadcn/chat/conversation_descriptor.dart' as ma;
 import 'package:meshagent_flutter_shadcn/chat/file_prompt_actions.dart';
@@ -5836,10 +5837,25 @@ class _FileManagerViewState extends State<FileManagerView> {
               _openRouteRequestedWebServerPreviewIfNeeded(entries: entries);
             }
             if (websitePreview != null) {
+              final userId = MeshagentAuth.current.getUser()?['id'];
+              final serverUrl = powerboards_meshagent.MeshagentConfig.current?.serverUrl;
+              // Only trusted application state chooses the persistent scope.
+              // Missing account/room context gets disposable frame storage.
+              final storageScope =
+                  userId is String && userId.isNotEmpty && serverUrl != null && widget.projectId != null && widget.client.roomName != null
+                  ? jsonEncode([
+                      serverUrl.toString(),
+                      userId,
+                      widget.projectId,
+                      widget.client.roomName,
+                      websitePreview.entryPath.split('/').first,
+                    ])
+                  : null;
               return PbWebsitePreviewPane(
                 title: websitePreview.title,
                 previewHtml: websitePreview.previewHtml,
                 previewUrl: websitePreview.previewUrl,
+                storageScope: storageScope,
                 onOpenSite: _webServerSiteUri() == null ? null : () => unawaited(_openV1WebsiteSite()),
                 onDownloadZip: () => unawaited(_downloadV1WebsiteArchive()),
                 onClose: _closeV1WebsitePreview,
