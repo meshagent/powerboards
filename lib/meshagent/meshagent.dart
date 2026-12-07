@@ -357,17 +357,17 @@ Future<Room?> createMeshagentRoom(BuildContext context, String projectId, {Value
   return null;
 }
 
-Future<Map<String, dynamic>?> createMeshagentProject(BuildContext context) async {
-  final projectName = await showNewProjectDialog(context);
-
-  if (projectName != null) {
+Future<Map<String, dynamic>?> createMeshagentProject(BuildContext context) => showNewProjectDialog(
+  context,
+  createProject: (name, {offerCode}) async {
     final client = getMeshagentClient();
-
-    return client.createProject(projectName);
-  }
-
-  return null;
-}
+    try {
+      return await client.createProject(name, offerCode: offerCode);
+    } finally {
+      client.close();
+    }
+  },
+);
 
 const int _roomPageSize = 100;
 
