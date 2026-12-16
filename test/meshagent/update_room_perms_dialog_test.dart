@@ -172,20 +172,14 @@ void main() {
       server.forEach((request) async {
         request.response.headers.contentType = ContentType.json;
 
-        if (request.method == 'GET' && request.uri.path == '/accounts/projects/project-1/users') {
+        if (request.method == 'POST' && request.uri.path == '/accounts/projects/project-1/access:test') {
+          request.response.write(jsonEncode({'allowed': true}));
+        } else if (request.method == 'GET' && request.uri.path == '/accounts/projects/project-1/users') {
           request.response.write(
             jsonEncode({
               'users': [
-                {
-                  'id': 'user-me',
-                  'email': 'me@example.test',
-                  'direct_roles': ['member', 'admin'],
-                },
-                {
-                  'id': 'user-add',
-                  'email': 'ada@example.test',
-                  'direct_roles': ['member'],
-                },
+                {'id': 'user-me', 'email': 'me@example.test', 'first_name': 'Current'},
+                {'id': 'user-add', 'email': 'ada@example.test'},
               ],
             }),
           );
@@ -252,8 +246,9 @@ void main() {
       tester,
       () =>
           completedResponses.contains('GET /accounts/projects/project-1/users') &&
-          completedResponses.contains('GET /accounts/projects/project-1/iam/room/room-1/policy') &&
-          tester.widget<SelectUsers>(find.byType(SelectUsers)).projectEmails.contains('ada@example.test'),
+          completedResponses.contains('POST /accounts/projects/project-1/access:test') &&
+          find.byType(SelectSubjects).evaluate().isNotEmpty &&
+          find.text('ada@example.test').evaluate().isNotEmpty,
     );
 
     await tester.enterText(find.byType(EditableText).last, 'ada@example.test,');
@@ -266,7 +261,7 @@ void main() {
     await _pumpUntil(tester, () => find.byType(AddUserDialog).evaluate().isEmpty);
 
     expect(grantBody, {
-      'subject': {'type': 'user', 'email': 'ada@example.test'},
+      'subject': {'type': 'user', 'id': 'user-add', 'email': 'ada@example.test'},
       'roles': ['site_user', 'list'],
       'invite_redirect_url': 'http://app.example.test',
     });
